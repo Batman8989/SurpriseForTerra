@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hufflepuff Valentine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      /* Castle interior + dark overlay */
+      background: 
+        linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)),
+        url('https://images.unsplash.com/photo-1606755962775-cd7bb3dc5f76?auto=format&fit=crop&w=1470&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #FFDB00;   /* Hufflepuff yellow */
+      font-family: 'Cinzel', serif;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    .section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 40px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    button {
+      background: #FFDB00;
+      color: #000;
+      border: 2px solid #000;
+      padding: 15px 30px;
+      font-size: 18px;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: all 0.3s;
+      border-radius: 8px;
+      font-weight: bold;
+      position: relative;
+      z-index: 200;
+    }
+
+    button:hover {
+      box-shadow: 0 0 20px #FFDB00;
+      transform: scale(1.05);
+    }
+
+    #mapArea {
+      position: relative;
+      width: 80%;
+      height: 60vh;
+      margin-top: 20px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.4);
+      border: 2px dashed #FFDB00;
+      border-radius: 12px;
+      z-index: 10;
+    }
+
+    #finalX {
+      background: #FFDB00;
+      color: #000;
+      font-weight: bold;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 40px;
+      width: 40px;
+      height: 40px;
+      left: 80%;
+      top: 20%;
+      position: absolute;
+      box-shadow: 0 0 15px #FFDB00, 0 0 30px #FFC700;
+      animation: pulseGlow 1.5s infinite alternate;
+      z-index: 50;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(1); box-shadow: 0 0 10px #FFDB00, 0 0 20px #FFC700; }
+      50% { transform: scale(1.1); box-shadow: 0 0 20px #FFDB00, 0 0 30px #FFC700; }
+      100% { transform: scale(1); box-shadow: 0 0 10px #FFDB00, 0 0 20px #FFC700; }
+    }
+
+    .footprint {
+      width: 24px;
+      height: 24px;
+      background: #FFDB00;
+      border-radius: 50%;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 40;
+      box-shadow: 0 0 8px #FFDB00, 0 0 12px #FFC700;
+    }
+
+    .candle {
+      position: fixed;
+      bottom: -50px;
+      width: 12px;
+      height: 40px;
+      background: #FFDB00;
+      border-radius: 3px;
+      box-shadow: 0 0 15px #FFDB00;
+      animation: floatUp linear infinite, sway 3s ease-in-out infinite alternate;
+      z-index: 100;
+    }
+
+    .candle::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 12px;
+      background: radial-gradient(circle, #FFDB00 0%, #FFC700 60%, transparent 70%);
+      border-radius: 50%;
+      animation: flicker 1s infinite;
+    }
+
+    @keyframes sway {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-120vh); opacity: 0; }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #FFDB00;
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 6px #FFDB00, 0 0 12px #FFC700;
+      animation: floatSpark 3s linear infinite;
+      z-index: 30;
+    }
+
+    @keyframes floatSpark {
+      0% { transform: translate(0,0) scale(1); opacity:0.8; }
+      50% { transform: translate(5px,-20px) scale(1.2); opacity:0.5; }
+      100% { transform: translate(0,-40px) scale(1); opacity:0; }
+    }
+
+    #letter div {
+      background:#fff8e7;
+      color:#3b2f1c;
+      padding:40px;
+      max-width:650px;
+      border:3px solid #FFDB00;
+      border-radius: 12px;
+      z-index: 200;
+      position: relative;
+    }
+
+    #letter h1 {
+      color:#FFDB00;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MUSIC -->
+  <audio id="bgMusic" src="luis_humanoide-school-of-magic-inspired-by-harry-potter-289617.mp3" autoplay loop></audio>
+
+  <!-- LANDING -->
+  <div class="section" id="intro">
+    <h1>I solemnly swear…</h1>
+    <p>that I have something important to ask you.</p>
+    <button onclick="showMap()">Reveal the Marauder's Map</button>
+  </div>
+
+  <!-- MAP -->
+  <div id="map" class="section hidden">
+    <h1>The Marauder’s Map</h1>
+    <p>Move the footprint to the final X</p>
+    <div id="mapArea">
+      <div id="finalX">X</div>
+    </div>
+  </div>
+
+  <!-- LETTER -->
+  <div class="section hidden" id="letter">
+    <div>
+      <h1 style="text-align:center;">HOGWARTS SCHOOL OF WITCHCRAFT & WIZARDRY</h1>
+      <p style="text-align:center; font-size:14px;">Headmaster: Albus Dumbledore</p>
+      <hr>
+      <p>Dear <strong>My Favorite Witch</strong>,</p>
+      <p>
+        We are pleased to inform you that you have been invited to participate
+        in a most important magical occasion.
+      </p>
+      <p>
+        Term begins on February 14th, where candlelight, laughter,
+        and an unreasonable amount of affection will be provided.
+      </p>
+      <p>
+        No matter your house, your wand, or your charms,
+        there is no spell more powerful than the one that keeps leading me back to you.
+      </p>
+      <p style="text-align:center; font-size:20px; margin-top:30px;">
+        <strong>terra Will you be my Valentine?</strong>
+      </p>
+      <div style="text-align:center;">
+        <button onclick="accept()">Always</button>
+        <button onclick="accept()">Obviously</button>
+      </div>
+      <p style="margin-top:40px;">Love,<br><strong>Liam</strong></p>
+    </div>
+  </div>
+
+  <script>
+    function showMap() {
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('map').classList.remove('hidden');
+    }
+
+    function showLetter() {
+      document.getElementById('map').classList.add('hidden');
+      document.getElementById('letter').classList.remove('hidden');
+    }
+
+    function accept() {
+      alert("10 points to your house 💖✨");
+    }
+
+    // FLOATING CANDLES
+    function createCandle() {
+      const candle = document.createElement('div');
+      candle.className = 'candle';
+      candle.style.left = Math.random() * window.innerWidth + 'px';
+      candle.style.bottom = '-50px';
+      candle.style.animationDuration = (8 + Math.random() * 5) + 's';
+      document.body.appendChild(candle);
+      setTimeout(() => candle.remove(), 13000);
+    }
+    setInterval(createCandle, 600);
+
+    // FOOTPRINTS
+    const mapArea = document.getElementById('mapArea');
+    const finalX = document.getElementById('finalX');
+
+    mapArea.addEventListener('mousemove', (e) => {
+      const rect = mapArea.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const foot = document.createElement('div');
+      foot.className = 'footprint';
+      foot.style.left = x + 'px';
+      foot.style.top = y + 'px';
+      mapArea.appendChild(foot);
+
+      setTimeout(() => foot.remove(), 8000);
+
+      const footRect = foot.getBoundingClientRect();
+      const xRect = finalX.getBoundingClientRect();
+      if (
+        footRect.left < xRect.right &&
+        footRect.right > xRect.left &&
+        footRect.top < xRect.bottom &&
+        footRect.bottom > xRect.top
+      ) {
+        showLetter();
+      }
+    });
+
+    // SPARKLES
+    function createSparkle() {
+      const spark = document.createElement('div');
+      spark.className = 'sparkle';
+      spark.style.left = Math.random() * mapArea.clientWidth + 'px';
+      spark.style.top = Math.random() * mapArea.clientHeight + 'px';
+      mapArea.appendChild(spark);
+      setTimeout(() => spark.remove(), 3000);
+    }
+    setInterval(createSparkle, 250);
+  </script>
+</body>
+</html>
